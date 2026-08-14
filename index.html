@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predictive Modeling Workbench - Supervised Machine Learning & Model Evaluation</title>
+  <meta name="description" content="Interactive Data Science Workbench for Supervised Machine Learning, Regression, Classification, Confusion Matrices, and ROC Curve analysis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-navbar">
+    <div class="brand-container">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1 class="brand-title">ML Predictive Modeling Workbench</h1>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">Supervised Learning & Evaluation Lab</p>
+      </div>
+    </div>
+    
+    <nav class="nav-pills">
+      <button class="nav-btn active" id="tab-workbench" onclick="switchView('workbench')">Model Workbench</button>
+      <button class="nav-btn" id="tab-arena" onclick="switchView('arena')">Model Comparison Arena</button>
+      <button class="nav-btn" id="tab-guide" onclick="switchView('guide')">Learning Guide</button>
+    </nav>
+  </header>
+
+  <!-- Main Application Workspace -->
+  <main class="main-layout" id="view-workbench">
+
+    <!-- Left Sidebar: Controls & Dataset Selection -->
+    <aside class="glass-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>⚙️</span> Dataset & Hyperparameters
+        </h2>
+      </div>
+
+      <!-- Dataset Selector -->
+      <div class="control-group">
+        <label class="control-label" for="dataset-select">Select Benchmark Dataset</label>
+        <select id="dataset-select" class="select-control">
+          <option value="heart_disease">Heart Disease Risk (Classification)</option>
+          <option value="house_prices">House Price Estimation (Regression)</option>
+          <option value="customer_churn">Customer Churn (Classification)</option>
+        </select>
+      </div>
+
+      <!-- Dataset Info Card -->
+      <div class="edu-card" id="dataset-info-card">
+        <h4 id="ds-info-name">Heart Disease Risk</h4>
+        <p id="ds-info-desc">Predict cardiovascular disease presence based on biological metrics.</p>
+        <div style="margin-top: 6px; font-size: 0.75rem;" id="ds-info-meta">
+          <strong>Type:</strong> Classification | <strong>Samples:</strong> 60
+        </div>
+      </div>
+
+      <!-- ML Algorithm Selector -->
+      <div class="control-group" style="margin-top: 1.25rem;">
+        <label class="control-label" for="algorithm-select">Supervised Learning Algorithm</label>
+        <select id="algorithm-select" class="select-control">
+          <!-- Populated dynamically based on regression vs classification -->
+        </select>
+      </div>
+
+      <!-- Hyperparameters Panel -->
+      <div class="panel-header" style="margin-top: 1.5rem;">
+        <h3 class="panel-title" style="font-size: 0.95rem;">🎛️ Model Tuning Parameters</h3>
+      </div>
+
+      <!-- Train / Test Split Slider -->
+      <div class="control-group">
+        <label class="control-label">Test Set Size Ratio</label>
+        <div class="range-slider-wrap">
+          <input type="range" id="param-test-split" class="range-slider" min="10" max="40" value="25" step="5">
+          <span class="slider-val" id="val-test-split">25%</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Tree Depth / Estimators / Learning Rate -->
+      <div class="control-group" id="group-max-depth">
+        <label class="control-label">Tree Max Depth</label>
+        <div class="range-slider-wrap">
+          <input type="range" id="param-max-depth" class="range-slider" min="1" max="8" value="4">
+          <span class="slider-val" id="val-max-depth">4</span>
+        </div>
+      </div>
+
+      <div class="control-group" id="group-num-trees" style="display: none;">
+        <label class="control-label">Number of Trees (Estimators)</label>
+        <div class="range-slider-wrap">
+          <input type="range" id="param-num-trees" class="range-slider" min="3" max="35" value="15">
+          <span class="slider-val" id="val-num-trees">15</span>
+        </div>
+      </div>
+
+      <div class="control-group" id="group-lr" style="display: none;">
+        <label class="control-label">Learning Rate (Gradient Descent)</label>
+        <div class="range-slider-wrap">
+          <input type="range" id="param-lr" class="range-slider" min="0.01" max="0.3" value="0.05" step="0.01">
+          <span class="slider-val" id="val-lr">0.05</span>
+        </div>
+      </div>
+
+      <!-- Train Model Action Button -->
+      <button class="btn-primary" id="btn-train" style="margin-top: 1.5rem;">
+        <span>🚀</span> Train & Evaluate Model
+      </button>
+
+    </aside>
+
+    <!-- Right Workspace: Data Preview & Performance Results -->
+    <section style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+      <!-- Data Sample Preview -->
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span>📊</span> Dataset Sample Preview & Features</h2>
+        </div>
+        <div class="table-preview-container" id="dataset-preview-table">
+          <!-- Dynamically filled with data rows -->
+        </div>
+      </div>
+
+      <!-- Performance KPI Cards Grid -->
+      <div class="metrics-grid" id="metrics-cards-container">
+        <!-- Dynamically rendered metric cards (Accuracy, F1, Precision, Recall, MSE, R2) -->
+      </div>
+
+      <!-- Visualizations Grid (ROC Curve, Confusion Matrix, Scatter, Importance) -->
+      <div class="viz-grid">
+
+        <!-- Viz Card 1: ROC Curve or Actual vs Predicted -->
+        <div class="viz-card">
+          <div class="viz-title">
+            <span id="chart1-title">Receiver Operating Characteristic (ROC) Curve</span>
+            <span style="font-size: 0.75rem; color: var(--accent-cyan);" id="chart1-subtitle">AUC Metric</span>
+          </div>
+          <canvas id="canvas-roc-actual" height="280"></canvas>
+        </div>
+
+        <!-- Viz Card 2: Confusion Matrix Heatmap or Feature Importance -->
+        <div class="viz-card">
+          <div class="viz-title">
+            <span id="chart2-title">Confusion Matrix Heatmap</span>
+            <span style="font-size: 0.75rem; color: var(--accent-purple);">Classification Diagnostic</span>
+          </div>
+          <div id="container-confusion-matrix" style="flex: 1;"></div>
+        </div>
+
+      </div>
+
+      <!-- Feature Importance Section -->
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span>🌳</span> Feature Importance Breakdown</h2>
+        </div>
+        <div id="container-feature-importance"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Model Comparison Arena View -->
+  <main class="main-layout" id="view-arena" style="display: none; grid-template-columns: 1fr;">
+    <div class="glass-panel">
+      <div class="panel-header">
+        <h2 class="panel-title"><span>⚔️</span> Model Comparison Arena</h2>
+        <button class="btn-primary" style="width: auto; padding: 6px 16px;" onclick="runComparisonArena()">Run Benchmark Comparison</button>
+      </div>
+      <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 0.9rem;">
+        Train all algorithms concurrently on the active dataset to compare accuracy, speed, and evaluation metrics side-by-side.
+      </p>
+      
+      <div class="table-preview-container">
+        <table class="ds-table" id="table-arena-results">
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>Primary Metric</th>
+              <th>Secondary Metric</th>
+              <th>Training Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--text-dim);">Click 'Run Benchmark Comparison' to evaluate algorithms side-by-side.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Educational Learning Guide View -->
+  <main class="main-layout" id="view-guide" style="display: none; grid-template-columns: 1fr;">
+    <div class="glass-panel">
+      <div class="panel-header">
+        <h2 class="panel-title"><span>📚</span> Supervised Machine Learning & Model Evaluation Guide</h2>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem;">
+        
+        <div class="edu-card" style="background: rgba(15, 23, 42, 0.6);">
+          <h3 style="color: var(--accent-cyan); margin-bottom: 8px;">1. Supervised Learning</h3>
+          <p>Supervised learning algorithms build a mathematical model of a set of data that contains both the inputs (features) and the desired outputs (targets). Tasks are divided into <strong>Classification</strong> (discrete labels) and <strong>Regression</strong> (continuous numeric values).</p>
+        </div>
+
+        <div class="edu-card" style="background: rgba(15, 23, 42, 0.6);">
+          <h3 style="color: var(--accent-purple); margin-bottom: 8px;">2. The Confusion Matrix</h3>
+          <p>A matrix layout that allows visualization of the performance of a classification algorithm:</p>
+          <ul style="margin-left: 1.2rem; margin-top: 6px; font-size: 0.8rem; color: var(--text-muted);">
+            <li><strong>True Positive (TP):</strong> Correctly predicted positive class.</li>
+            <li><strong>False Positive (FP):</strong> Type I error (incorrect positive prediction).</li>
+            <li><strong>False Negative (FN):</strong> Type II error (incorrect negative prediction).</li>
+            <li><strong>True Negative (TN):</strong> Correctly predicted negative class.</li>
+          </ul>
+        </div>
+
+        <div class="edu-card" style="background: rgba(15, 23, 42, 0.6);">
+          <h3 style="color: var(--accent-emerald); margin-bottom: 8px;">3. ROC Curve & AUC Score</h3>
+          <p>The Receiver Operating Characteristic (ROC) curve plots True Positive Rate (Sensitivity) vs False Positive Rate (1 - Specificity) across different probability decision thresholds. The Area Under the Curve (AUC) measures overall class discrimination capability (1.0 is perfect, 0.5 is random guessing).</p>
+        </div>
+
+        <div class="edu-card" style="background: rgba(15, 23, 42, 0.6);">
+          <h3 style="color: var(--accent-amber); margin-bottom: 8px;">4. Key Regression Metrics</h3>
+          <p>Evaluation metrics for continuous prediction:</p>
+          <ul style="margin-left: 1.2rem; margin-top: 6px; font-size: 0.8rem; color: var(--text-muted);">
+            <li><strong>Mean Squared Error (MSE):</strong> Average squared difference between predicted and actual.</li>
+            <li><strong>Root Mean Squared Error (RMSE):</strong> Square root of MSE in original units.</li>
+            <li><strong>R² Score (Coefficient of Determination):</strong> Proportion of variance explained by model (max 1.0).</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Load Scripts -->
+  <script src="js/datasets.js"></script>
+  <script src="js/ml-engine.js"></script>
+  <script src="js/visualization.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
